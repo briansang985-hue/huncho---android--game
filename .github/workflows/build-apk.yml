@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Validate and stage web assets into www
+        run: |
+          set -euo pipefail
+          for file in index.html styles.css game.js; do
+            if [ ! -f "$file" ]; then
+              echo "Error: Missing required file '$file'"
+              exit 1
+            fi
+          done
+
+          rm -rf www
+          mkdir -p www
+          cp index.html styles.css game.js www/
+
+          # Optional: copy an assets folder if your game uses images/audio
+          if [ -d "assets" ]; then
+            cp -r assets www/
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install Capacitor and scaffold Android
+        run: |
+          set -euo pipefail
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+
+          # Use pinned major versions for predictable builds
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+            npx cap init "Huncho Jungle Run" "com.huncho.junglerun" --web-dir www
+          fi
+
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: huncho-jungle-run-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  
