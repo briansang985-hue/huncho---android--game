@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#08150f">
+  <title>Huncho Jungle Run</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Huncho Jungle Run game"></canvas>
+    <div id="hud" class="hud">
+      <div class="hud-pill"><span>COINS</span><strong id="coins">0</strong></div>
+      <div class="hud-pill score"><span>SCORE</span><strong id="score">00000</strong></div>
+      <button id="pause" aria-label="Pause game">II</button>
+    </div>
+    <section id="start-screen" class="overlay">
+      <div class="brand">
+        <div class="ruby"></div>
+        <p>HUNCHO PRESENTS</p>
+        <h1>JUNGLE RUN</h1>
+      </div>
+      <p class="tagline">Escape the temple. Chase the treasure.</p>
+      <button id="play" class="primary-button">TAP TO RUN</button>
+      <div class="controls">
+        <span>Tap / Space — Jump</span>
+        <span>Swipe down — Slide</span>
+      </div>
+      <p class="best">BEST <strong id="best">00000</strong></p>
+    </section>
+    <section id="game-over" class="overlay hidden">
+      <p class="eyebrow">RUN ENDED</p>
+      <h2>THE TEMPLE WON</h2>
+      <div class="result">
+        <div><span>SCORE</span><strong id="final-score">00000</strong></div>
+        <div><span>COINS</span><strong id="final-coins">0</strong></div>
+      </div>
+      <button id="retry" class="primary-button">RUN AGAIN</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

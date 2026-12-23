@@ -1,0 +1,220 @@
+:root {
+  color-scheme: dark;
+  font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
+  background: #07120d;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #07120d;
+}
+
+#game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  background: #13251b;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hud {
+  position: absolute;
+  z-index: 4;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.hud.visible { opacity: 1; }
+
+.hud-pill {
+  min-width: 88px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #f7f2dc;
+  border: 1px solid rgba(244, 221, 148, 0.28);
+  border-radius: 10px;
+  background: rgba(5, 18, 12, 0.72);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(5px);
+}
+
+.hud-pill span {
+  color: #decf99;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.hud-pill strong { font-size: 19px; letter-spacing: 1px; }
+.hud .score { margin-left: auto; }
+
+#pause {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(244, 221, 148, 0.28);
+  border-radius: 10px;
+  color: #f7f2dc;
+  background: rgba(5, 18, 12, 0.72);
+  font-size: 17px;
+  pointer-events: auto;
+}
+
+.overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #fff8d8;
+  background: linear-gradient(180deg, rgba(5, 18, 12, 0.12), rgba(5, 18, 12, 0.74));
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.03);
+}
+
+.brand p {
+  margin: 0 0 4px;
+  color: #d4c58f;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 5px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(52px, 13vw, 92px);
+  line-height: 0.88;
+  letter-spacing: -3px;
+  text-shadow: 0 7px 0 #173b29, 0 11px 25px rgba(0, 0, 0, 0.55);
+  transform: rotate(-2deg);
+}
+
+.ruby {
+  width: 12px;
+  height: 12px;
+  margin: 0 auto 9px;
+  background: #ed9d3e;
+  transform: rotate(45deg);
+  box-shadow: 0 0 18px #ed9d3e;
+}
+
+.tagline {
+  margin: 22px 0 18px;
+  color: #dfd6b2;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.primary-button {
+  min-width: 210px;
+  height: 58px;
+  border: 2px solid #ffd979;
+  border-radius: 8px;
+  color: #102419;
+  background: linear-gradient(180deg, #ffe69b, #dda54d);
+  box-shadow: 0 7px 0 #80612e, 0 15px 35px rgba(0, 0, 0, 0.4);
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+}
+
+.primary-button:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 #80612e;
+}
+
+.controls {
+  display: flex;
+  gap: 18px;
+  margin-top: 22px;
+  color: #c7bd93;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.best {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  margin: 0;
+  color: #beaf75;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.best strong { color: #fff3b7; font-size: 16px; }
+.eyebrow {
+  margin: 0 0 8px;
+  color: #d6b85e;
+  letter-spacing: 5px;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+#game-over h2 {
+  margin: 0 0 24px;
+  font-size: clamp(38px, 10vw, 64px);
+  text-shadow: 0 5px 0 #173b29;
+}
+
+.result { display: flex; gap: 12px; margin-bottom: 28px; }
+.result div {
+  width: 112px;
+  padding: 12px;
+  border: 1px solid rgba(244, 221, 148, 0.24);
+  border-radius: 8px;
+  background: rgba(5, 18, 12, 0.7);
+}
+.result span {
+  display: block;
+  color: #cbbf91;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+.result strong { display: block; margin-top: 4px; font-size: 24px; }
+
+@media (max-height: 520px) {
+  .tagline { margin: 12px 0; }
+  .controls { margin-top: 14px; }
+  .brand h1 { font-size: 52px; }
+}
