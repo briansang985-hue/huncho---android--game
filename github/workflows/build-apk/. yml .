@@ -1,0 +1,46 @@
+huncho---android--game/github/workflows/build-apk.yml.
+
+yaml 49lines
+
+name:build android apk on:work flow_dispatch:push:branches:[main]
+
+
+jobs:
+build:
+runs-on:ubuntu-latest steps:
+  -name:checkout repo
+    uses:actions/checkout@v4
+
+  -name:stage web assets into www
+    run:|
+        mkdir -p www
+        cp index . html styles .css game.js www/
+
+     - name:setup node.js
+        uses:action/setup-node@v4
+        with:
+            node-version:20
+            
+       -name : setup java
+          uses:actions/setup-java@v4
+        with:
+          node-version:21
+
+        -name:istall capacitor and sacaffold adroid
+          run:|
+            npm init-y
+            npm istall @capasitor/core @capasitor/cri @capasitor/android
+            npx cap init "huncho jungle run" " com.huncho.junglerun" --web-dir www
+            npx cap add android 
+            npx cap sync android
+
+        -name:build debug apk
+          run:|
+            cd android
+            chmod +x gradlew
+              ./gradlew assemblededug
+         - name:upload apk artifact
+            uses:actions/upload-artifact@v4
+            with:
+              name: huncho-jungle-run-debug-apk
+              path:android/app/build/outputs/apk/debug/app-debug.apk
