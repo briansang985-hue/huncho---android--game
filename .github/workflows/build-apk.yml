@@ -41,8 +41,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-          cache: gradle
+          java-version: 17
 
       - name: Install Capacitor and scaffold Android
         run: |
