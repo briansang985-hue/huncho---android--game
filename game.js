@@ -453,3 +453,177 @@ canvas.addEventListener("pointerdown", event => {
 resize();
 draw();
 requestAnimationFrame(loop);
+const POWERUP_TYPES = ["shield", "magnet", "jump"];
+const OBSTACLE_TYPES = ["crate", "spikes", "drone"];
+
+const powerUpState = {
+  items: [],
+  spawnTimer: 4,
+  active: { shield: 0, magnet: 0, jump: 0 }
+};
+
+const obstacleState = {
+  items: [],
+  spawnTimer: 1.8
+};
+
+function resetEntities() {
+  powerUpState.items = [];
+  powerUpState.spawnTimer = 4;
+  powerUpState.active = { shield: 0, magnet: 0, jump: 0 };
+  obstacleState.items = [];
+  obstacleState.spawnTimer = 1.8;
+  syncPowerUpHud();
+}
+
+function aabb(a, b) {
+  return (
+    a.x < b.x + b.w &&
+    a.x + a.w > b.x &&
+    a.y < b.y + b.h &&
+    a.y + a.h > b.y
+  );
+}
+
+function spawnEntities(dt, speed, groundY, canvasWidth) {
+  powerUpState.spawnTimer -= dt;
+  if (powerUpState.spawnTimer <= 0) {
+    const type = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+    powerUpState.items.push({
+      type,
+      x: canvasWidth + 40,
+      y: groundY - (Math.random() > 0.5 ? 110 : 55),
+      w: 32,
+      h: 32
+    });
+    powerUpState.spawnTimer = 6 + Math.random() * 5;
+  }
+
+  obstacleState.spawnTimer -= dt;
+  if (obstacleState.spawnTimer <= 0) {
+    const type = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+    const isDrone = type === "drone";
+    obstacleState.items.push({
+      type,
+      x: canvasWidth + 40,
+      y: isDrone ? groundY - 95 : groundY - 40,
+      w: type === "spikes" ? 44 : 38,
+      h: 40,
+      phase: Math.random() * Math.PI * 2,
+      baseY: groundY - 95
+    });
+    obstacleState.spawnTimer = Math.max(0.95, 2.2 - speed * 0.0012) + Math.random() * 0.7;
+  }
+}
+
+function syncPowerUpHud() {
+  const map = [
+    ["shield", "hud-shield", "timer-shield"],
+    ["magnet", "hud-magnet", "timer-magnet"],
+    ["jump", "hud-jump", "timer-jump"]
+  ];
+  for (const [key, hudId, timerId] of map) {
+    const el = document.getElementById(hudId);
+    const timerEl = document.getElementById(timerId);
+    if (!el || !timerEl) continue;
+    const rem = powerUpState.active[key];
+    el.style.display = rem > 0 ? "inline-block" : "none";
+    timerEl.textContent = rem.toFixed(1);
+  }
+}
+
+function updatePowerUps(dt, speed, player, coins) {
+  for (const key of Object.keys(powerUpState.active)) {
+    if (powerUpState.active[key] > 0) {
+      powerUpState.active[key] = Math.max(0, powerUpState.active[key] - dt);
+    }
+  }
+  syncPowerUpHud();
+
+  // Coin magnet pull
+  if (powerUpState.active.magnet > 0 && Array.isArray(coins)) {
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+    for (const coin of coins) {
+      const cx = coin.x + (coin.w || 20) / 2;
+      const cy = coin.y + (coin.h || 20) / 2;
+      const dx = px - cx;
+      const dy = py - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 220 && dist > 1) {
+        coin.x += (dx / dist) * 420 * dt;
+        coin.y += (dy / dist) * 420 * dt;
+      }
+    }
+  }
+
+  // Spawned power-up collection
+  for (let i = powerUpState.items.length - 1; i >= 0; i--) {
+    const item = powerUpState.items[i];
+    item.x -= speed * dt;
+    if (aabb(player, item)) {
+      powerUpState.active[item.type] = item.type === "shield" ? 12 : 8;
+      powerUpState.items.splice(i, 1);
+      syncPowerUpHud();
+      continue;
+    }
+    if (item.x + item.w < -60) powerUpState.items.splice(i, 1);
+  }
+}
+
+function updateObstacles(dt, speed, player, onGameOver) {
+  for (let i = obstacleState.items.length - 1; i >= 0; i--) {
+    const obs = obstacleState.items[i];
+    obs.x -= speed * (obs.type === "drone" ? 1.15 : 1) * dt;
+    if (obs.type === "drone") {
+      obs.phase += dt * 5;
+      obs.y = obs.baseY + Math.sin(obs.phase) * 18;
+    }
+
+    if (aabb(player, obs)) {
+      obstacleState.items.splice(i, 1);
+      if (powerUpState.active.shield > 0) {
+        powerUpState.active.shield = 0; // Absorb one hit
+        syncPowerUpHud();
+        continue;
+      }
+      if (typeof onGameOver === "function") onGameOver();
+      return;
+    }
+    if (obs.x + obs.w < -60) obstacleState.items.splice(i, 1);
+  }
+}
+
+function drawPowerUps(ctx) {
+  const colors = { shield: "#3b82f6", magnet: "#f59e0b", jump: "#10b981" };
+  const labels = { shield: "S", magnet: "M", jump: "J" };
+  for (const item of powerUpState.items) {
+    ctx.fillStyle = colors[item.type] || "#fff";
+    ctx.fillRect(item.x, item.y, item.w, item.h);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 16px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(labels[item.type] || "?", item.x + item.w / 2, item.y + item.h / 2);
+  }
+}
+
+function drawObstacles(ctx) {
+  for (const obs of obstacleState.items) {
+    if (obs.type === "crate") {
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    } else if (obs.type === "drone") {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    } else {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(obs.x, obs.y + obs.h);
+      ctx.lineTo(obs.x + obs.w / 2, obs.y);
+      ctx.lineTo(obs.x + obs.w, obs.y + obs.h);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
