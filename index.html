@@ -11,7 +11,10 @@
   <main id="game-shell">
     <canvas id="game" aria-label="Huncho Jungle Run game"></canvas>
     <div id="hud" class="hud">
-      <div class="hud-pill"><span>COINS</span><strong id="coins">0</strong></div>
+      <div class="hud-pill"><span>COINS</span><strong id="coins">0</strong></div><div id="powerup-hud" style="display:flex;gap:8px;align-items:center;font-family:system-ui,sans-serif;font-size:13px;">
+  <span id="hud-shield" style="display:none;padding:4px 8px;border-radius:6px;background:#1d4ed8;color:#fff;">Shield: <b id="timer-shield">0.0</b>s</span>
+  <span id="hud-magnet" style="display:none;padding:4px 8px;border-radius:6px;background:#b45309;color:#fff;">Magnet: <b id="timer-magnet">0.0</b>s</span>
+  <span id="hud-jump" style="display:none;padding:4px 8px;border-radius:6px;background:#047857;color:#fff;">Super Jump: <b id="timer-jump">0.0</b>s</span
       <div class="hud-pill score"><span>SCORE</span><strong id="score">00000</strong></div>
       <button id="pause" aria-label="Pause game">II</button>
     </div>
